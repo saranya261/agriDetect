@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>History - AgriDetect AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #047857;
+      --primary-light: #d1fae5;
+      --bg-color: #f8fafc;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    :root[data-theme="dark"] {
+      --primary: #10b981;
+      --primary-dark: #34d399;
+      --primary-light: #064e3b;
+      --bg-color: #0f172a;
+      --surface: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+    }
+
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 280px;
+      background: var(--surface);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      font-family: 'Outfit', sans-serif; font-size: 1.5rem;
+      font-weight: 700; color: var(--primary-dark);
+      text-decoration: none; margin-bottom: 40px;
+    }
+
+    .nav-items { display: flex; flex-direction: column; gap: 8px; }
+
+    .nav-link {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px; border-radius: 12px;
+      color: var(--text-muted); text-decoration: none;
+      font-weight: 500; transition: var(--transition);
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .nav-link svg { width: 20px; height: 20px; }
+
+    .user-profile {
+      margin-top: auto; display: flex; align-items: center;
+      gap: 12px; padding: 16px; background: var(--bg-color);
+      border-radius: 12px; border: 1px solid var(--border-color);
+    }
+
+    .avatar {
+      width: 40px; height: 40px; background: var(--primary);
+      color: white; border-radius: 50%; display: flex;
+      align-items: center; justify-content: center;
+      font-weight: 600; font-family: 'Outfit', sans-serif;
+    }
+
+    .user-info h4 { font-size: 0.875rem; color: var(--text-main); margin-bottom: 2px; }
+    .user-info p  { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* ── Main ── */
+    .main-content {
+      flex: 1; margin-left: 280px;
+      padding: 40px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Page Header ── */
+    .page-header {
+      width: 100%; max-width: 1100px;
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .page-header h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem; color: var(--text-main);
+    }
+
+    .page-header p { color: var(--text-muted); margin-top: 4px; }
+
+    .clear-btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: white;
+      border: 1px solid #fca5a5;
+      color: #dc2626;
+      font-weight: 500;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .clear-btn:hover { background: #fef2f2; }
+
+    /* ── Stats Row ── */
+    .stats-row {
+      width: 100%; max-width: 1100px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-card .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .stat-card .stat-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .stat-card.green .stat-value { color: var(--primary-dark); }
+    .stat-card.red   .stat-value { color: #dc2626; }
+    .stat-card.amber .stat-value { color: #d97706; }
+
+    /* ── Filter Bar ── */
+    .filter-bar {
+      width: 100%; max-width: 1100px;
+      display: flex; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 20px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-color);
+      background: white;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* ── History Grid ── */
+    .history-grid {
+      width: 100%; max-width: 1100px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .history-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .card-img {
+      width: 100%; height: 160px;
+      object-fit: cover;
+      background: var(--bg-color);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted); font-size: 2rem;
+    }
+
+    .card-img img {
+      width: 100%; height: 160px;
+      object-fit: cover;
+    }
+
+    .card-body { padding: 18px; }
+
+    .card-disease {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .card-meta {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-date { font-size: 0.75rem; color: var(--text-muted); }
+
+    .card-badge {
+      font-size: 0.75rem; font-weight: 600;
+      padding: 3px 10px; border-radius: 9999px;
+    }
+
+    .badge-healthy {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .badge-disease {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    .card-treatment {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--bg-color);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border-left: 3px solid var(--primary);
+    }
+
+    .confidence-row {
+      display: flex; align-items: center;
+      gap: 8px; margin-top: 10px;
+    }
+
+    .conf-bar-bg {
+      flex: 1; height: 6px;
+      background: var(--border-color);
+      border-radius: 9999px; overflow: hidden;
+    }
+
+    .conf-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 9999px;
+      transition: width 0.6s ease;
+    }
+
+    .conf-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      min-width: 40px;
+      text-align: right;
+    }
+
+    /* ── Empty State ── */
+    .empty-state {
+      width: 100%; max-width: 1100px;
+      text-align: center;
+      padding: 80px 0;
+      color: var(--text-muted);
+      animation: fadeIn 0.5s ease;
+    }
+
+    .empty-state svg {
+      width: 72px; height: 72px;
+      opacity: 0.25;
+      margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .empty-state a {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 12px 28px;
+      background: var(--primary);
+      color: white;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .empty-state a:hover { background: var(--primary-dark); }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: white;
+      border-radius: 20px;
+      padding: 32px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal-header {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem; color: var(--text-main);
+    }
+
+    .modal-close {
+      width: 32px; height: 32px;
+      border-radius: 50%; border: 1px solid var(--border-color);
+      background: white; cursor: pointer;
+      font-size: 16px; display: flex;
+      align-items: center; justify-content: center;
+      transition: var(--transition);
+    }
+
+    .modal-close:hover { background: var(--bg-color); }
+
+    .modal img {
+      width: 100%; border-radius: 12px;
+      margin-bottom: 20px; object-fit: cover;
+      max-height: 240px;
+    }
+
+    .modal-section {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px; margin-bottom: 12px;
+    }
+
+    .modal-section h4 {
+      font-size: 0.875rem; font-weight: 600;
+      color: var(--text-main); margin-bottom: 6px;
+    }
+
+    .modal-section p {
+      font-size: 0.875rem;
+      color: var(--text-muted); line-height: 1.6;
+    }
+
+    .delete-btn {
+      width: 100%; padding: 12px;
+      border-radius: 12px;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #dc2626;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: var(--transition);
+    }
+
+    .delete-btn:hover { background: #fee2e2; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main-content { margin-left: 0; padding: 20px; }
+      .history-grid { grid-template-columns: 1fr 1fr; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .history-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <a href="/" class="brand">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="28" height="28">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+      </svg>
+      AgriDetect
+    </a>
+
+    <nav class="nav-items">
+      <a href="/dashboard" class="nav-link">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </a>
+      <a href="/weather-page" class="nav-link">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+        Weather
+      </a>
+      <a href="/history" class="nav-link active">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        History
+      </a>
+      <a href="/market" class="nav-link">
+  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+  </svg>
+  Market Prices
+</a>
+    <a href="/shops" class="nav-link">
+  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+  </svg>
+  Nearby Shops
+</a>
+       <a href="/settings" class="nav-link">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Settings
+      </a>
+       
+    </nav>
+
+    <div class="user-profile">
+      <div class="avatar">FR</div>
+      <div class="user-info">
+        <h4>Farmer User</h4>
+        <p>Premium Account</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1>Analysis History</h1>
+        <p>All your past leaf disease scans</p>
+      </div>
+      <button class="clear-btn" onclick="clearAll()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+        </svg>
+        Clear All
+      </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row" id="statsRow">
+      <div class="stat-card">
+        <div class="stat-label">Total Scans</div>
+        <div class="stat-value" id="stat-total">0</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Healthy</div>
+        <div class="stat-value" id="stat-healthy">0</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Diseased</div>
+        <div class="stat-value" id="stat-diseased">0</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">Avg Confidence</div>
+        <div class="stat-value" id="stat-confidence">0%</div>
+      </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="filter-bar" id="filterBar">
+      <button class="filter-btn active" onclick="filterHistory('all', this)">All</button>
+      <button class="filter-btn" onclick="filterHistory('healthy', this)">Healthy</button>
+      <button class="filter-btn" onclick="filterHistory('diseased', this)">Diseased</button>
+      <button class="filter-btn" onclick="filterHistory('Bacterial Leaf Blight', this)">Bacterial Blight</button>
+      <button class="filter-btn" onclick="filterHistory('Leaf Blast', this)">Leaf Blast</button>
+      <button class="filter-btn" onclick="filterHistory('Brown Spot', this)">Brown Spot</button>
+      <button class="filter-btn" onclick="filterHistory('Sheath Blight', this)">Sheath Blight</button>
+    </div>
+
+    <!-- History Grid -->
+    <div class="history-grid" id="historyGrid"></div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+      </svg>
+      <h3>No scans yet</h3>
+      <p>Upload a leaf image on the dashboard to start analyzing</p>
+      <a href="/dashboard">Go to Dashboard</a>
+    </div>
+
+  </main>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-disease">Disease Name</h2>
+        <button class="modal-close" onclick="closeModalDirect()">✕</button>
+      </div>
+      <img id="modal-img" src="" alt="Leaf">
+      <div class="modal-section">
+        <h4>💊 Recommended Treatment</h4>
+        <p id="modal-treatment"></p>
+      </div>
+      <div class="modal-section">
+        <h4>📋 About this Condition</h4>
+        <p id="modal-about"></p>
+      </div>
+      <div class="modal-section">
+        <h4>⚠️ Causes & Triggers</h4>
+        <p id="modal-why"></p>
+      </div>
+      <div class="modal-section">
+        <h4>✅ Prevention Tips</h4>
+        <p id="modal-tips"></p>
+      </div>
+      <button class="delete-btn" id="modal-delete-btn">🗑️ Delete this record</button>
+    </div>
+  </div>
+
+  <script>
+    let allHistory = [];
+    let currentFilter = 'all';
+    let selectedIndex = null;
+
+    // ── Load history from localStorage ──
+    function loadHistory() {
+      allHistory = JSON.parse(localStorage.getItem('agri_history') || '[]');
+      renderStats();
+      renderGrid(allHistory);
+    }
+
+    // ── Render Stats ──
+    function renderStats() {
+      const total    = allHistory.length;
+      const healthy  = allHistory.filter(h => h.disease.toLowerCase().includes('healthy')).length;
+      const diseased = total - healthy;
+      const avgConf  = total > 0
+        ? Math.round(allHistory.reduce((s, h) => s + parseFloat(h.confidence), 0) / total)
+        : 0;
+
+      document.getElementById('stat-total').textContent      = total;
+      document.getElementById('stat-healthy').textContent    = healthy;
+      document.getElementById('stat-diseased').textContent   = diseased;
+      document.getElementById('stat-confidence').textContent = avgConf + '%';
+    }
+
+    // ── Render Grid ──
+    function renderGrid(items) {
+      const grid  = document.getElementById('historyGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (items.length === 0) {
+        grid.innerHTML  = '';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+      grid.innerHTML = '';
+
+      // Show newest first
+      [...items].reverse().forEach((item, i) => {
+        const realIndex = allHistory.length - 1 - i;
+        const isHealthy = item.disease.toLowerCase().includes('healthy');
+        const confNum   = parseFloat(item.confidence);
+
+        grid.innerHTML += `
+          <div class="history-card" onclick="openModal(${realIndex})">
+            <div class="card-img">
+              ${item.image
+                ? `<img src="${item.image}" alt="Leaf">`
+                : `<span>🌿</span>`}
+            </div>
+            <div class="card-body">
+              <div class="card-disease">${item.disease}</div>
+              <div class="card-meta">
+                <span class="card-date">🕐 ${item.date}</span>
+                <span class="card-badge ${isHealthy ? 'badge-healthy' : 'badge-disease'}">
+                  ${isHealthy ? '✅ Healthy' : '⚠️ Diseased'}
+                </span>
+              </div>
+              <div class="card-treatment">💊 ${item.fertilizer}</div>
+              <div class="confidence-row">
+                <div class="conf-bar-bg">
+                  <div class="conf-bar-fill" style="width: ${confNum}%"></div>
+                </div>
+                <span class="conf-label">${item.confidence}</span>
+              </div>
+            </div>
+          </div>`;
+      });
+    }
+
+    // ── Filter ──
+    function filterHistory(type, btn) {
+      currentFilter = type;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      let filtered = allHistory;
+      if (type === 'healthy')  filtered = allHistory.filter(h => h.disease.toLowerCase().includes('healthy'));
+      else if (type === 'diseased') filtered = allHistory.filter(h => !h.disease.toLowerCase().includes('healthy'));
+      else if (type !== 'all') filtered = allHistory.filter(h => h.disease === type);
+
+      renderGrid(filtered);
+    }
+
+    // ── Open Modal ──
+    function openModal(index) {
+      selectedIndex = index;
+      const item = allHistory[index];
+      document.getElementById('modal-disease').textContent   = item.disease;
+      document.getElementById('modal-treatment').textContent = item.fertilizer;
+      document.getElementById('modal-about').textContent     = item.about;
+      document.getElementById('modal-why').textContent       = item.why;
+      document.getElementById('modal-tips').textContent      = item.tips;
+
+      const img = document.getElementById('modal-img');
+      if (item.image) { img.src = item.image; img.style.display = 'block'; }
+      else img.style.display = 'none';
+
+      document.getElementById('modal-delete-btn').onclick = () => deleteRecord(index);
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    function closeModal(e) {
+      if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+    }
+
+    function closeModalDirect() {
+      document.getElementById('modalOverlay').classList.remove('open');
+    }
+
+    // ── Delete one record ──
+    function deleteRecord(index) {
+      allHistory.splice(index, 1);
+      localStorage.setItem('agri_history', JSON.stringify(allHistory));
+      closeModalDirect();
+      loadHistory();
+    }
+
+    // ── Clear all ──
+    function clearAll() {
+      if (confirm('Delete all history? This cannot be undone.')) {
+        localStorage.removeItem('agri_history');
+        loadHistory();
+      }
+    }
+
+    loadHistory();
+  </script>
+  <script>
+  // ── Load profile across all pages ──
+  function loadProfileSidebar() {
+    const p = JSON.parse(localStorage.getItem('agri_profile') || '{}');
+
+    // Update name
+    const nameEl = document.querySelector('.user-info h4');
+    if (nameEl && p.name) nameEl.textContent = p.name;
+
+    // Update subtitle/location
+    const subEl = document.querySelector('.user-info p');
+    if (subEl && p.location) subEl.textContent = p.location;
+
+    // Update avatar initials
+    const avatarEl = document.querySelector('.avatar');
+    if (avatarEl && p.name) {
+      const parts    = p.name.trim().split(' ');
+      const initials = parts.length >= 2
+        ? parts[0][0] + parts[1][0]
+        : parts[0].substring(0, 2);
+      avatarEl.textContent = initials.toUpperCase();
+    }
+  }
+
+  loadProfileSidebar();
+</script>
+<script src="/static/chatbot.js"></script>
+
+
+<script>
+
+  let patchedSidebarOpen = false;
+  
+  if (typeof toggleSidebar === 'undefined') {
+    window.toggleSidebar = function() { patchedSidebarOpen ? closeSidebar() : openSidebar(); }
+  }
+
+  if (typeof openSidebar === 'undefined') {
+    window.openSidebar = function() {
+      patchedSidebarOpen = true;
+      const sidebar = document.getElementById('sidebar') || document.querySelector('.sidebar');
+      const toggle = document.getElementById('sidebar-toggle');
+      const overlay = document.getElementById('sidebar-overlay');
+      const mainContent = document.getElementById('main-content') || document.querySelector('.main-content');
+      
+      if(sidebar) sidebar.classList.remove('closed');
+      if(toggle) toggle.style.display = 'none';
+      if(overlay) overlay.style.display = 'none';
+      if(mainContent) mainContent.classList.remove('expanded');
+      // If we have inline styles to adjust
+      if(mainContent && getComputedStyle(mainContent).marginLeft === '0px') {
+        mainContent.style.marginLeft = '280px';
+      }
+    }
+  }
+
+  if (typeof closeSidebar === 'undefined') {
+    window.closeSidebar = function() {
+      patchedSidebarOpen = false;
+      const sidebar = document.getElementById('sidebar') || document.querySelector('.sidebar');
+      const toggle = document.getElementById('sidebar-toggle');
+      const overlay = document.getElementById('sidebar-overlay');
+      const mainContent = document.getElementById('main-content') || document.querySelector('.main-content');
+      
+      if(sidebar) sidebar.classList.add('closed');
+      if(toggle) toggle.style.display = 'flex';
+      if(overlay) overlay.style.display = 'block';
+      if(mainContent) mainContent.classList.add('expanded');
+      if(mainContent) mainContent.style.marginLeft = '0';
+    }
+  }
+
+  if (typeof loadTheme === 'undefined') {
+    window.loadTheme = function() {
+      const t = localStorage.getItem('agri_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  }
+
+  if (typeof loadFont === 'undefined') {
+    window.loadFont = function() {
+      const f = localStorage.getItem('agri_font') || 'medium';
+      const map = { small: '14px', medium: '16px', large: '18px' };
+      document.documentElement.style.fontSize = map[f];
+    }
+  }
+
+  if (typeof loadTheme === 'function') loadTheme();
+  if (typeof loadFont === 'function') loadFont();
+
+</script>
+</body>
+</html>

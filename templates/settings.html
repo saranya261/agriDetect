@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - AgriDetect AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #047857;
+      --primary-light: #d1fae5;
+      --bg-color: #f8fafc;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    :root[data-theme="dark"] {
+      --primary: #10b981;
+      --primary-dark: #34d399;
+      --primary-light: #064e3b;
+      --bg-color: #0f172a;
+      --surface: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 280px;
+      background: var(--surface);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .sidebar.closed {
+      transform: translateX(-100%);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      text-decoration: none;
+      margin-bottom: 40px;
+      padding-right: 40px;
+    }
+
+    .nav-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .nav-link svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .user-profile {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background: var(--bg-color);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .user-info h4 {
+      font-size: 0.875rem;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .user-info p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Main ── */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: margin-left 0.3s ease;
+    }
+
+    .main-content.expanded {
+      margin-left: 0;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ── Page Header ── */
+    .page-header {
+      width: 100%;
+      max-width: 800px;
+      margin-bottom: 32px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .page-header h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+    }
+
+    /* ── Settings Sections ── */
+    .settings-container {
+      width: 100%;
+      max-width: 800px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .settings-card {
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .settings-card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-color);
+    }
+
+    .settings-card-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--primary-light);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .settings-card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .settings-card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .settings-card-body {
+      padding: 8px 0;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border-color);
+      transition: var(--transition);
+    }
+
+    .settings-row:last-child {
+      border-bottom: none;
+    }
+
+    .settings-row:hover {
+      background: var(--bg-color);
+    }
+
+    .settings-row-label {
+      font-weight: 500;
+      color: var(--text-main);
+      font-size: 0.9rem;
+    }
+
+    .settings-row-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Toggle Switch */
+    .toggle-wrap {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .toggle-wrap input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 13px;
+      background: var(--border-color);
+      transition: 0.3s;
+      cursor: pointer;
+    }
+
+    .toggle-wrap input:checked+.toggle-track {
+      background: var(--primary);
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: white;
+      transition: 0.3s;
+      pointer-events: none;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toggle-wrap input:checked~.toggle-thumb {
+      transform: translateX(22px);
+    }
+
+    /* Theme Picker */
+    .theme-options {
+      display: flex;
+      gap: 10px;
+    }
+
+    .theme-btn {
+      padding: 8px 20px;
+      border-radius: 10px;
+      border: 2px solid var(--border-color);
+      background: white;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.875rem;
+      transition: var(--transition);
+      color: var(--text-muted);
+    }
+
+    .theme-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    /* Font Size */
+    .font-options {
+      display: flex;
+      gap: 8px;
+    }
+
+    .font-btn {
+      padding: 6px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: white;
+      cursor: pointer;
+      transition: var(--transition);
+      color: var(--text-muted);
+    }
+
+    .font-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    /* Profile section */
+    .avatar-large {
+      width: 72px;
+      height: 72px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      flex-shrink: 0;
+    }
+
+    .profile-info {
+      flex: 1;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+      background: var(--bg-color);
+      transition: var(--transition);
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+
+    .save-btn {
+      padding: 10px 24px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: var(--transition);
+    }
+
+    .save-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    /* Danger zone */
+    .danger-btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: 1px solid #fca5a5;
+      background: #fef2f2;
+      color: #dc2626;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: var(--transition);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .danger-btn:hover {
+      background: #fee2e2;
+    }
+
+    /* App info */
+    .app-info-card {
+      background: linear-gradient(135deg, #0f766e, #065f46);
+      border-radius: 20px;
+      padding: 28px 32px;
+      color: white;
+      width: 100%;
+      max-width: 800px;
+      animation: fadeIn 0.6s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .app-info-card h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+
+    .app-info-card p {
+      opacity: 0.8;
+      font-size: 0.875rem;
+    }
+
+    .version-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 6px 16px;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: transform 0.3s ease;
+      z-index: 9999;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Toggle Button -->
+  <button id="sidebar-toggle" onclick="toggleSidebar()" style="
+  position: fixed; top: 16px; left: 16px; z-index: 200;
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--primary); border: none; cursor: pointer;
+  display: none; align-items: center; justify-content: center;
+  box-shadow: 0 4px 12px rgba(16,185,129,0.4);
+">
+    <svg width="20" height="20" fill="none" stroke="white" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  </button>
+
+  <!-- Overlay -->
+  <div id="sidebar-overlay" onclick="closeSidebar()" style="
+  position: fixed; inset: 0; background: rgba(0,0,0,0.3);
+  z-index: 99; display: none;
+"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <button onclick="closeSidebar()" style="
+    position: absolute; top: 16px; right: 16px;
+    width: 32px; height: 32px; border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-color); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: var(--text-muted);
+    transition: var(--transition);
+  " onmouseover="this.style.background='#fee2e2';this.style.color='#dc2626'"
+      onmouseout="this.style.background='var(--bg-color)';this.style.color='var(--text-muted)'">✕
+    </button>
+
+    <a href="/" class="brand">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="28" height="28">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+      AgriDetect
+    </a>
+
+    <nav class="nav-items">
+      <a href="/dashboard" class="nav-link">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        Dashboard
+      </a>
+      <a href="/weather-page" class="nav-link">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+        </svg>
+        Weather
+      </a>
+      <a href="/history" class="nav-link">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        History
+      </a>
+      <a href="/market" class="nav-link">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        Market Prices
+      </a>
+      <a href="/shops" class="nav-link">
+  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+  </svg>
+  Nearby Shops
+</a>
+      <a href="/settings" class="nav-link active">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        Settings
+      </a>
+
+    </nav>
+
+    <div class="user-profile">
+      <div class="avatar">FR</div>
+      <div class="user-info">
+        <h4>Farmer User</h4>
+        <p>Premium Account</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content" id="main-content">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1>⚙️ Settings</h1>
+      <p>Manage your account, preferences and app behaviour</p>
+    </div>
+
+    <div class="settings-container">
+
+      <!-- ── Profile ── -->
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <div class="settings-card-icon">👤</div>
+          <div>
+            <div class="settings-card-title">Profile</div>
+            <div class="settings-card-subtitle">Your personal information</div>
+          </div>
+        </div>
+        <div class="settings-card-body">
+          <div class="settings-row" style="gap: 20px; align-items: flex-start;">
+            <div class="avatar-large">FR</div>
+            <div class="profile-info" style="display:flex; flex-direction:column; gap:10px;">
+              <input class="input-field" type="text" id="profile-name" value="Farmer User" placeholder="Your name">
+              <input class="input-field" type="email" id="profile-email" value="farmer@agridetect.ai"
+                placeholder="Email address">
+              <input class="input-field" type="text" id="profile-location" value="Mangalagiri, AP"
+                placeholder="Your location">
+              <div>
+                <button class="save-btn" onclick="saveProfile()">Save Profile</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Appearance ── -->
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <div class="settings-card-icon">🎨</div>
+          <div>
+            <div class="settings-card-title">Appearance</div>
+            <div class="settings-card-subtitle">Customize how the app looks</div>
+          </div>
+        </div>
+        <div class="settings-card-body">
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label">Theme</div>
+              <div class="settings-row-desc">Choose light or dark mode</div>
+            </div>
+            <div class="theme-options">
+              <button class="theme-btn active" id="theme-light" onclick="setTheme('light')">☀️ Light</button>
+              <button class="theme-btn" id="theme-dark" onclick="setTheme('dark')">🌙 Dark</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label">Font Size</div>
+              <div class="settings-row-desc">Adjust text size for readability</div>
+            </div>
+            <div class="font-options">
+              <button class="font-btn" id="font-small" onclick="setFont('small')">S</button>
+              <button class="font-btn active" id="font-medium" onclick="setFont('medium')">M</button>
+              <button class="font-btn" id="font-large" onclick="setFont('large')">L</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Notifications ── -->
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <div class="settings-card-icon">🔔</div>
+          <div>
+            <div class="settings-card-title">Notifications</div>
+            <div class="settings-card-subtitle">Control alerts and sounds</div>
+          </div>
+        </div>
+        <div class="settings-card-body">
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label">Chatbot Badge</div>
+              <div class="settings-row-desc">Show notification badge on chatbot button</div>
+            </div>
+            <label class="toggle-wrap">
+              <input type="checkbox" id="notif-badge" checked onchange="saveSetting('notif-badge', this.checked)">
+              <span class="toggle-track"></span>
+              <span class="toggle-thumb"></span>
+            </label>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label">Voice Auto-Play</div>
+              <div class="settings-row-desc">Automatically speak chatbot replies</div>
+            </div>
+            <label class="toggle-wrap">
+              <input type="checkbox" id="notif-voice" onchange="saveSetting('notif-voice', this.checked)">
+              <span class="toggle-track"></span>
+              <span class="toggle-thumb"></span>
+            </label>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label">Weather Alerts</div>
+              <div class="settings-row-desc">Show farming advice based on weather</div>
+            </div>
+            <label class="toggle-wrap">
+              <input type="checkbox" id="notif-weather" checked onchange="saveSetting('notif-weather', this.checked)">
+              <span class="toggle-track"></span>
+              <span class="toggle-thumb"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Language ── -->
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <div class="settings-card-icon">🌐</div>
+          <div>
+            <div class="settings-card-title">Language</div>
+            <div class="settings-card-subtitle">Choose your preferred language</div>
+          </div>
+        </div>
+        <div class="settings-card-body">
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label">App Language</div>
+              <div class="settings-row-desc">Translates entire app using Google Translate</div>
+            </div>
+            <select id="lang-select" onchange="changeLanguage(this.value)" style="
+            padding: 8px 14px; border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color); color: var(--text-main);
+            font-size: 0.875rem; cursor: pointer; outline: none;
+          ">
+              <option value="en">🇬🇧 English</option>
+              <option value="hi">🇮🇳 Hindi</option>
+              <option value="te">🇮🇳 Telugu</option>
+              <option value="ta">🇮🇳 Tamil</option>
+              <option value="kn">🇮🇳 Kannada</option>
+              <option value="ml">🇮🇳 Malayalam</option>
+              <option value="mr">🇮🇳 Marathi</option>
+              <option value="bn">🇮🇳 Bengali</option>
+              <option value="gu">🇮🇳 Gujarati</option>
+              <option value="pa">🇮🇳 Punjabi</option>
+              <option value="or">🇮🇳 Odia</option>
+              <option value="ur">🇮🇳 Urdu</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label">Chatbot Language</div>
+              <div class="settings-row-desc">Language for AI assistant replies</div>
+            </div>
+            <select id="chat-lang-select" onchange="saveSetting('chat-lang', this.value)" style="
+            padding: 8px 14px; border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color); color: var(--text-main);
+            font-size: 0.875rem; cursor: pointer; outline: none;
+          ">
+              <option value="English">English</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Telugu">Telugu</option>
+              <option value="Tamil">Tamil</option>
+              <option value="Kannada">Kannada</option>
+              <option value="Malayalam">Malayalam</option>
+              <option value="Marathi">Marathi</option>
+              <option value="Bengali">Bengali</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Data & Privacy ── -->
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <div class="settings-card-icon">🗄️</div>
+          <div>
+            <div class="settings-card-title">Data & Privacy</div>
+            <div class="settings-card-subtitle">Manage your stored data</div>
+          </div>
+        </div>
+        <div class="settings-card-body">
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label">Scan History</div>
+              <div class="settings-row-desc" id="history-count">Loading...</div>
+            </div>
+            <button class="danger-btn" onclick="clearHistory()">🗑️ Clear History</button>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label">All App Data</div>
+              <div class="settings-row-desc">Reset all settings and stored data</div>
+            </div>
+            <button class="danger-btn" onclick="clearAllData()">⚠️ Reset All</button>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label">Export History</div>
+              <div class="settings-row-desc">Download your scan history as JSON</div>
+            </div>
+            <button onclick="exportHistory()" style="
+            padding: 10px 20px; border-radius: 10px;
+            background: var(--primary-light);
+            border: 1px solid var(--primary);
+            color: var(--primary-dark);
+            font-weight: 600; cursor: pointer;
+            font-size: 0.875rem;
+            font-family: 'Inter', sans-serif;
+          ">📥 Export</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── App Info ── -->
+      <div class="app-info-card">
+        <div>
+          <h3>🌾 AgriDetect AI</h3>
+          <p>AI-powered rice leaf disease detection for Indian farmers</p>
+          <p style="margin-top: 8px; font-size: 0.75rem; opacity: 0.65;">
+            Built with TensorFlow · Powered by Groq LLaMA · Weather by OpenWeatherMap
+          </p>
+        </div>
+        <div class="version-badge">v1.0.0</div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let sidebarOpen = true;
+
+    // ── Sidebar ──
+    function toggleSidebar() { sidebarOpen ? closeSidebar() : openSidebar(); }
+
+    function openSidebar() {
+      sidebarOpen = true;
+      document.getElementById('sidebar').classList.remove('closed');
+      document.getElementById('sidebar-toggle').style.display = 'none';
+      document.getElementById('sidebar-overlay').style.display = 'none';
+      document.getElementById('main-content').style.marginLeft = '280px';
+    }
+
+    function closeSidebar() {
+      sidebarOpen = false;
+      document.getElementById('sidebar').classList.add('closed');
+      document.getElementById('sidebar-toggle').style.display = 'flex';
+      document.getElementById('sidebar-overlay').style.display = 'block';
+      document.getElementById('main-content').style.marginLeft = '0';
+    }
+
+    // ── Toast ──
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    // ── Profile ──
+    function saveProfile() {
+      const name = document.getElementById('profile-name').value.trim();
+      const email = document.getElementById('profile-email').value.trim();
+      const location = document.getElementById('profile-location').value.trim();
+
+      if (!name) { showToast('❌ Name cannot be empty'); return; }
+
+      localStorage.setItem('agri_profile', JSON.stringify({ name, email, location }));
+
+      // Update large avatar
+      const parts = name.split(' ');
+      const initials = (parts.length >= 2 ? parts[0][0] + parts[1][0] : name.substring(0, 2)).toUpperCase();
+      document.querySelector('.avatar-large').textContent = initials;
+
+      // Update sidebar avatar + name
+      loadProfileSidebar();
+
+      showToast('✅ Profile saved successfully!');
+    }
+
+    function loadProfile() {
+      const p = JSON.parse(localStorage.getItem('agri_profile') || '{}');
+      if (p.name) document.getElementById('profile-name').value = p.name;
+      if (p.email) document.getElementById('profile-email').value = p.email;
+      if (p.location) document.getElementById('profile-location').value = p.location;
+
+      // Update large avatar
+      if (p.name) {
+        const parts = p.name.trim().split(' ');
+        const initials = (parts.length >= 2 ? parts[0][0] + parts[1][0] : p.name.substring(0, 2)).toUpperCase();
+        document.querySelector('.avatar-large').textContent = initials;
+      }
+    }
+
+    // ── Sidebar profile sync ──
+    function loadProfileSidebar() {
+      const p = JSON.parse(localStorage.getItem('agri_profile') || '{}');
+      const nameEl = document.querySelector('.user-info h4');
+      const subEl = document.querySelector('.user-info p');
+      const avatarEl = document.querySelector('.avatar');
+      if (nameEl && p.name) nameEl.textContent = p.name;
+      if (subEl && p.location) subEl.textContent = p.location;
+      if (avatarEl && p.name) {
+        const parts = p.name.trim().split(' ');
+        avatarEl.textContent = (parts.length >= 2
+          ? parts[0][0] + parts[1][0]
+          : p.name.substring(0, 2)).toUpperCase();
+      }
+    }
+
+    // ── Theme ──
+    function setTheme(theme) {
+      localStorage.setItem('agri_theme', theme);
+      document.getElementById('theme-light').classList.toggle('active', theme === 'light');
+      document.getElementById('theme-dark').classList.toggle('active', theme === 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+      showToast(theme === 'dark' ? '🌙 Dark mode active!' : '☀️ Light mode active');
+    }
+
+    function loadTheme() {
+      const t = localStorage.getItem('agri_theme') || 'light';
+      document.getElementById('theme-light').classList.toggle('active', t === 'light');
+      document.getElementById('theme-dark').classList.toggle('active', t === 'dark');
+      document.documentElement.setAttribute('data-theme', t);
+    }
+
+    // ── Font Size ──
+    function setFont(size) {
+      localStorage.setItem('agri_font', size);
+      ['small', 'medium', 'large'].forEach(s =>
+        document.getElementById('font-' + s).classList.toggle('active', s === size)
+      );
+      const map = { small: '14px', medium: '16px', large: '18px' };
+      document.documentElement.style.fontSize = map[size];
+      showToast('✅ Font size updated');
+    }
+
+    function loadFont() {
+      const f = localStorage.getItem('agri_font') || 'medium';
+      ['small', 'medium', 'large'].forEach(s =>
+        document.getElementById('font-' + s).classList.toggle('active', s === f)
+      );
+      const map = { small: '14px', medium: '16px', large: '18px' };
+      document.documentElement.style.fontSize = map[f];
+    }
+
+    // ── Generic toggle save ──
+    function saveSetting(key, value) {
+      localStorage.setItem('agri_' + key, value);
+      showToast('✅ Setting saved');
+    }
+
+    // ── Load toggles ──
+    function loadToggles() {
+      const badge = localStorage.getItem('agri_notif-badge');
+      const voice = localStorage.getItem('agri_notif-voice');
+      const weather = localStorage.getItem('agri_notif-weather');
+      if (badge !== null) document.getElementById('notif-badge').checked = badge === 'true';
+      if (voice !== null) document.getElementById('notif-voice').checked = voice === 'true';
+      if (weather !== null) document.getElementById('notif-weather').checked = weather === 'true';
+
+      const chatLang = localStorage.getItem('agri_chat-lang');
+      if (chatLang) document.getElementById('chat-lang-select').value = chatLang;
+    }
+
+    // ── History count ──
+    function loadHistoryCount() {
+      const h = JSON.parse(localStorage.getItem('agri_history') || '[]');
+      document.getElementById('history-count').textContent =
+        h.length === 0
+          ? 'No scans stored on this device'
+          : `${h.length} scan${h.length > 1 ? 's' : ''} stored on this device`;
+    }
+
+    // ── Clear history ──
+    function clearHistory() {
+      if (confirm('Delete all scan history? This cannot be undone.')) {
+        localStorage.removeItem('agri_history');
+        loadHistoryCount();
+        showToast('🗑️ History cleared');
+      }
+    }
+
+    // ── Reset all ──
+    function clearAllData() {
+      if (confirm('Reset ALL app data including settings and history? This cannot be undone.')) {
+        localStorage.clear();
+        showToast('⚠️ All data reset — reloading...');
+        setTimeout(() => location.reload(), 1500);
+      }
+    }
+
+    // ── Export history ──
+    function exportHistory() {
+      const h = localStorage.getItem('agri_history') || '[]';
+      const parsed = JSON.parse(h);
+      if (parsed.length === 0) { showToast('⚠️ No history to export'); return; }
+      const blob = new Blob([JSON.stringify(parsed, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'agridetect_history.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('📥 History exported!');
+    }
+
+    // ── Language ──
+    function changeLanguage(lang) {
+      localStorage.setItem('agri_lang', lang);
+      const domain = location.hostname;
+      if (lang === 'en') {
+        document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${domain}`;
+        document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
+      } else {
+        document.cookie = `googtrans=/en/${lang}; path=/; domain=${domain}`;
+        document.cookie = `googtrans=/en/${lang}; path=/`;
+      }
+      showToast('🌐 Language changed — reloading...');
+      setTimeout(() => location.reload(), 1000);
+    }
+
+    function loadLanguage() {
+      const saved = localStorage.getItem('agri_lang') || 'en';
+      document.getElementById('lang-select').value = saved;
+    }
+
+    // ── Init — run everything on page load ──
+    loadProfile();
+    loadProfileSidebar();
+    loadTheme();
+    loadFont();
+    loadToggles();
+    loadHistoryCount();
+    loadLanguage();
+  </script>
+  <script src="/static/chatbot.js"></script>
+
+</body>
+
+</html>
