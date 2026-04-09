@@ -154,14 +154,39 @@
     }
 
     .hero-bg {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -1;
-      background: linear-gradient(to right, rgba(248, 250, 252, 0.9), rgba(248, 250, 252, 0.6)), url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80') center/cover no-repeat;
-    }
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.hero-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.35),
+    rgba(0, 0, 0, 0.15)
+  );
+  z-index: 1;
+}
+
+.hero-bg video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 100%;
+  min-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: cover;
+  z-index: 0;
+}
 
     .hero-content {
       max-width: 800px;
@@ -169,11 +194,11 @@
       animation: fadeInUp 1s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
-    .hero-badge {
+      .hero-badge {
       display: inline-block;
       padding: 6px 16px;
-      background: var(--primary-light);
-      color: var(--primary-dark);
+      background: rgba(16, 185, 129, 0.85);
+      color: white;
       border-radius: 9999px;
       font-size: 0.875rem;
       font-weight: 600;
@@ -181,19 +206,18 @@
       animation: pulse 2s infinite;
     }
 
-    .hero h1 {
-      font-size: clamp(2.5rem, 5vw, 4rem);
-      color: var(--text-main);
-      margin-bottom: 1.5rem;
-      background: linear-gradient(135deg, var(--text-main), var(--primary-dark));
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+       .hero h1 {
+   font-size: clamp(2.5rem, 5vw, 4rem);
+   color: white;
+   margin-bottom: 1.5rem;
+   text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  -webkit-text-fill-color: white;
+ }
 
-    .hero p {
+      .hero p {
       font-size: 1.25rem;
-      color: var(--text-muted);
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.3);
       margin-bottom: 2.5rem;
       max-width: 650px;
       margin-inline: auto;
@@ -557,8 +581,12 @@
   </nav>
 
   <!-- HERO SECTION -->
-  <header class="hero">
-    <div class="hero-bg"></div>
+    <header class="hero">
+  <div class="hero-bg">
+    <video autoplay muted loop playsinline>
+      <source src="/static/hero-video.mp4" type="video/mp4">
+    </video>
+  </div>
     <div class="hero-content">
       <div class="hero-badge">Next-Gen Farming Technology</div>
       <h1>Smart Crop Disease Detection</h1>
@@ -568,7 +596,7 @@
           Start Diagnosing Now
           <svg style="width: 20px; height: 20px; margin-left: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
         </a>
-        <button class="btn" style="padding: 16px 32px; font-size: 1.125rem; background: white; color: var(--primary-dark); border: 2px solid var(--border-color); box-shadow: var(--shadow-sm); cursor: pointer;" onclick="document.getElementById('videoModal').style.display='flex'">
+        <button class="btn" style="padding: 16px 32px; font-size: 1.125rem; background: rgba(255,255,255,0.15); color: white; border: 2px solid rgba(255,255,255,0.6); backdrop-filter: blur(8px); box-shadow: var(--shadow-sm); cursor: pointer;" onclick="document.getElementById('videoModal').style.display='flex'">
           Watch Demo Video
           <svg style="width: 20px; height: 20px; margin-left: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
         </button>
