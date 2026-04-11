@@ -1052,6 +1052,25 @@
     loadLanguage();
   </script>
   <script src="/static/chatbot.js"></script>
+  <script>
+  fetch('/api/me')
+    .then(r => r.json())
+    .then(user => {
+      if (user.logged_in) {
+        const nameEl   = document.querySelector('.user-info h4');
+        const locEl    = document.querySelector('.user-info p');
+        const avatarEl = document.querySelector('.avatar');
+        if (nameEl)   nameEl.textContent = user.name;
+        if (locEl)    locEl.textContent  = user.location || 'AgriDetect User';
+        if (avatarEl) {
+          const parts = user.name.trim().split(' ');
+          avatarEl.textContent = (parts.length >= 2
+            ? parts[0][0] + parts[1][0]
+            : parts[0].substring(0, 2)).toUpperCase();
+        }
+      }
+    });
+</script>
 
 </body>
 

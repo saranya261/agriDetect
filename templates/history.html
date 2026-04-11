@@ -589,11 +589,32 @@
     let selectedIndex = null;
 
     // ── Load history from localStorage ──
-    function loadHistory() {
-      allHistory = JSON.parse(localStorage.getItem('agri_history') || '[]');
-      renderStats();
-      renderGrid(allHistory);
-    }
+     async function loadHistory() {
+  try {
+    const res  = await fetch('/api/history');
+    const data = await res.json();
+
+    allHistory = data.map(r => ({
+      disease   : r.disease,
+      confidence: r.confidence,
+      fertilizer: r.fertilizer,
+      about     : r.about,
+      why       : r.why,
+      tips      : r.tips,
+      symptoms  : r.symptoms,
+      date      : r.scanned_at,
+      image     : null
+    }));
+
+    renderStats();
+    renderGrid(allHistory);
+  } catch (err) {
+    console.error('MongoDB fetch failed:', err);
+    allHistory = JSON.parse(localStorage.getItem('agri_history') || '[]');
+    renderStats();
+    renderGrid(allHistory);
+  }
+}
 
     // ── Render Stats ──
     function renderStats() {
@@ -706,12 +727,13 @@
     }
 
     // ── Clear all ──
-    function clearAll() {
-      if (confirm('Delete all history? This cannot be undone.')) {
-        localStorage.removeItem('agri_history');
-        loadHistory();
-      }
-    }
+       function clearAll() {
+  if (confirm('Delete all history from database? This cannot be undone.')) {
+    fetch('/api/history/clear', { method: 'POST' })
+      .then(() => loadHistory())
+      .catch(() => alert('Could not clear. Try from MongoDB Compass.'));
+  }
+}
 
     loadHistory();
   </script>
@@ -805,6 +827,25 @@
   if (typeof loadTheme === 'function') loadTheme();
   if (typeof loadFont === 'function') loadFont();
 
+</script>
+<script>
+  fetch('/api/me')
+    .then(r => r.json())
+    .then(user => {
+      if (user.logged_in) {
+        const nameEl   = document.querySelector('.user-info h4');
+        const locEl    = document.querySelector('.user-info p');
+        const avatarEl = document.querySelector('.avatar');
+        if (nameEl)   nameEl.textContent = user.name;
+        if (locEl)    locEl.textContent  = user.location || 'AgriDetect User';
+        if (avatarEl) {
+          const parts = user.name.trim().split(' ');
+          avatarEl.textContent = (parts.length >= 2
+            ? parts[0][0] + parts[1][0]
+            : parts[0].substring(0, 2)).toUpperCase();
+        }
+      }
+    });
 </script>
 </body>
 </html>

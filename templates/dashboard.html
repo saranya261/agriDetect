@@ -972,7 +972,7 @@
         { name: "Bavistin DF", by: "Crystal Crop", likes: 1965, type: "Fungicide", img: "/static/fertilizers/bavistindf.png" },
       ],
       "Leaf Blast": [
-        { name: "Amistar Top", by: "Syngenta", likes: 2887, type: "Fungicide", img: "/static/fertilizers/amistar.png" },
+        { name: "Amistar Top", by: "Syngenta", likes: 2887, type: "Fungicide", img: "/static/fertilizers/amister.png" },
         { name: "Bavistin", by: "Crystal Crop", likes: 1965, type: "Fungicide", img: "/static/fertilizers/bavistin.png" },
         { name: "Beam 75 WP", by: "Dow AgroSci", likes: 1732, type: "Fungicide", img: "/static/fertilizers/beam.png" },
         { name: "Tricyclazole", by: "UPL", likes: 1543, type: "Fungicide", img: "/static/fertilizers/tricyclazole.png" },
@@ -1327,6 +1327,25 @@
     loadProfileSidebar();
   </script>
   <script src="/static/chatbot.js"></script>
+  <script>
+  fetch('/api/me')
+    .then(r => r.json())
+    .then(user => {
+      if (user.logged_in) {
+        const nameEl   = document.querySelector('.user-info h4');
+        const locEl    = document.querySelector('.user-info p');
+        const avatarEl = document.querySelector('.avatar');
+        if (nameEl)   nameEl.textContent = user.name;
+        if (locEl)    locEl.textContent  = user.location || 'AgriDetect User';
+        if (avatarEl) {
+          const parts = user.name.trim().split(' ');
+          avatarEl.textContent = (parts.length >= 2
+            ? parts[0][0] + parts[1][0]
+            : parts[0].substring(0, 2)).toUpperCase();
+        }
+      }
+    });
+</script>
 <script>
 
   let patchedSidebarOpen = false;
