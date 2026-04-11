@@ -921,17 +921,139 @@
           <p>Select a clear photo of the affected plant leaf</p>
         </div>
 
-        <div id="uploadBox" class="upload-area" onclick="document.getElementById('leafImage').click()">
-          <div class="upload-icon">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-            </svg>
-          </div>
-          <p class="upload-text">Click to browse or drag & drop</p>
-          <p class="upload-subtext">JPG, PNG or JPEG (max. 10MB)</p>
-          <input type="file" id="leafImage" accept="image/*">
-        </div>
+        <!-- Upload Options -->
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:0;">
+
+  <!-- Upload from Gallery -->
+  <div id="uploadBox" class="upload-area" onclick="document.getElementById('leafImage').click()"
+    style="padding:28px 16px; margin:0;">
+    <div class="upload-icon">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+      </svg>
+    </div>
+    <p class="upload-text" style="font-size:0.9rem;">Upload Image</p>
+    <p class="upload-subtext">JPG, PNG, JPEG</p>
+    <input type="file" id="leafImage" accept="image/*">
+  </div>
+
+  <!-- Open Camera -->
+  <div class="upload-area" onclick="openCamera()"
+    style="padding:28px 16px; margin:0; cursor:pointer;">
+    <div class="upload-icon" style="background:#f0fdf4;">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"
+        style="color:var(--primary);">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+      </svg>
+    </div>
+    <p class="upload-text" style="font-size:0.9rem;">Use Camera</p>
+    <p class="upload-subtext">Take a live photo</p>
+  </div>
+
+</div>
+
+<!-- Camera Modal -->
+<div id="cameraModal" style="
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.85); z-index:9999;
+  align-items:center; justify-content:center;
+  flex-direction:column; gap:16px;
+">
+  <div style="
+    background:white; border-radius:20px;
+    padding:24px; max-width:500px; width:90%;
+    text-align:center;
+  ">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h3 style="font-family:'Outfit',sans-serif; font-size:1.2rem; color:var(--text-main);">
+        📷 Capture Leaf
+      </h3>
+      <button onclick="closeCamera()" style="
+        width:32px; height:32px; border-radius:50%;
+        border:1px solid var(--border-color);
+        background:white; cursor:pointer; font-size:16px;
+      ">✕</button>
+    </div>
+
+    <!-- Live Video -->
+    <div style="position:relative; border-radius:12px; overflow:hidden; background:#000;">
+      <video id="cameraVideo" autoplay playsinline style="
+        width:100%; max-height:320px;
+        object-fit:cover; display:block;
+        border-radius:12px;
+      "></video>
+      <!-- Leaf guide overlay -->
+      <div style="
+        position:absolute; inset:0;
+        display:flex; align-items:center; justify-content:center;
+        pointer-events:none;
+      ">
+        <div style="
+          width:200px; height:200px;
+          border:2px dashed rgba(16,185,129,0.8);
+          border-radius:50%;
+          box-shadow:0 0 0 9999px rgba(0,0,0,0.25);
+        "></div>
+      </div>
+    </div>
+
+    <p style="font-size:0.8rem; color:var(--text-muted); margin:10px 0 16px;">
+      Place the leaf inside the circle for best results
+    </p>
+
+    <!-- Hidden canvas for capture -->
+    <canvas id="cameraCanvas" style="display:none;"></canvas>
+
+    <!-- Captured preview -->
+    <div id="capturedPreview" style="display:none; margin-bottom:16px;">
+      <img id="capturedImg" style="
+        width:100%; border-radius:12px;
+        max-height:280px; object-fit:cover;
+      ">
+      <div style="display:flex; gap:10px; margin-top:12px;">
+        <button onclick="retakePhoto()" style="
+          flex:1; padding:10px; border-radius:10px;
+          border:1px solid var(--border-color);
+          background:white; cursor:pointer;
+          font-weight:500; color:var(--text-main);
+        ">🔄 Retake</button>
+        <button onclick="useCapturedPhoto()" style="
+          flex:1; padding:10px; border-radius:10px;
+          border:none; background:var(--primary);
+          color:white; cursor:pointer; font-weight:600;
+        ">✅ Use This Photo</button>
+      </div>
+    </div>
+
+    <!-- Capture button (shown when video is live) -->
+    <button id="captureBtn" onclick="capturePhoto()" style="
+      width:100%; padding:14px; border-radius:12px;
+      border:none; background:var(--primary);
+      color:white; font-size:1rem; font-weight:600;
+      cursor:pointer; display:flex;
+      align-items:center; justify-content:center; gap:10px;
+    ">
+      <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+      </svg>
+      Capture Photo
+    </button>
+
+    <!-- Camera error message -->
+    <div id="cameraError" style="display:none; margin-top:12px;
+      padding:12px; background:#fef2f2; border-radius:10px;
+      color:#dc2626; font-size:0.85rem;">
+    </div>
+
+  </div>
+</div>
 
         <div id="previewContainer" class="preview-container">
           <img id="previewImg" class="preview-image" src="" alt="Leaf Preview">
@@ -1105,6 +1227,93 @@
         handleFileSelect();
       }
     });
+    // ── Camera Functions ──────────────────────────────────────────
+let cameraStream = null;
+
+async function openCamera() {
+  document.getElementById('cameraModal').style.display = 'flex';
+  document.getElementById('capturedPreview').style.display = 'none';
+  document.getElementById('captureBtn').style.display = 'flex';
+  document.getElementById('cameraError').style.display = 'none';
+
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+    document.getElementById('cameraVideo').srcObject = cameraStream;
+  } catch (err) {
+    document.getElementById('cameraError').style.display = 'block';
+    document.getElementById('cameraError').textContent =
+      '❌ Camera access denied. Please allow camera permission in your browser settings.';
+    document.getElementById('captureBtn').style.display = 'none';
+  }
+}
+
+function capturePhoto() {
+  const video  = document.getElementById('cameraVideo');
+  const canvas = document.getElementById('cameraCanvas');
+  canvas.width  = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+
+  // Show captured preview
+  const dataURL = canvas.toDataURL('image/jpeg', 0.92);
+  document.getElementById('capturedImg').src        = dataURL;
+  document.getElementById('capturedPreview').style.display = 'block';
+  document.getElementById('captureBtn').style.display      = 'none';
+  document.getElementById('cameraVideo').style.display     = 'none';
+
+  // Stop camera stream
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(t => t.stop());
+    cameraStream = null;
+  }
+}
+
+function retakePhoto() {
+  document.getElementById('capturedPreview').style.display = 'none';
+  document.getElementById('cameraVideo').style.display     = 'block';
+  document.getElementById('captureBtn').style.display      = 'flex';
+  openCamera();
+}
+
+function useCapturedPhoto() {
+  const canvas  = document.getElementById('cameraCanvas');
+  const dataURL = canvas.toDataURL('image/jpeg', 0.92);
+
+  // Convert dataURL to File object
+  fetch(dataURL)
+    .then(r => r.blob())
+    .then(blob => {
+      const file = new File([blob], 'camera_capture.jpg', { type: 'image/jpeg' });
+
+      // Inject into the file input via DataTransfer
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      document.getElementById('leafImage').files = dt.files;
+
+      // Show preview on main page
+      previewImg.src = dataURL;
+      uploadBox.style.display      = 'none';
+      previewContainer.style.display = 'block';
+      emptyState.style.display     = 'flex';
+      loadingBox.style.display     = 'none';
+      resultBox.style.display      = 'none';
+
+      closeCamera();
+    });
+}
+
+function closeCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(t => t.stop());
+    cameraStream = null;
+  }
+  document.getElementById('cameraModal').style.display      = 'none';
+  document.getElementById('cameraVideo').style.display      = 'block';
+  document.getElementById('capturedPreview').style.display  = 'none';
+  document.getElementById('captureBtn').style.display       = 'flex';
+}
 
     // File Selection
     fileInput.addEventListener("change", handleFileSelect);
@@ -1123,48 +1332,144 @@
       }
     }
 
-    async function analyzeImage() {
-      const file = fileInput.files[0];
-      if (!file) {
-        alert("Please upload an image first.");
-        return;
-      }
+     async function analyzeImage() {
+  const file = fileInput.files[0];
+  if (!file) {
+    alert("Please upload an image first.");
+    return;
+  }
 
-      // UI state transition
-      analyzeBtn.disabled = true;
-      emptyState.style.display = "none";
-      loadingBox.style.display = "flex";
-      resultBox.style.display = "none";
+  analyzeBtn.disabled = true;
+  emptyState.style.display = "none";
+  loadingBox.style.display = "flex";
+  resultBox.style.display  = "none";
 
-      const formData = new FormData();
-      formData.append("image", file);
+  const formData = new FormData();
+  formData.append("image", file);
 
-      try {
-        const response = await fetch("/predict", {
-          method: "POST",
-          body: formData
-        });
+  try {
+    const response = await fetch("/predict", {
+      method: "POST",
+      body: formData
+    });
 
-        const data = await response.json();
+    const data = await response.json();
 
-
-        // Ensure minimum artificial delay for UX to let spinner show
-        setTimeout(() => {
-          showResults(data);
-
-          // reset for next usage
-          analyzeBtn.disabled = false;
-        }, 1200);
-
-      } catch (error) {
-        console.error("Error analyzing image:", error);
-        alert("An error occurred during analysis. Please try again.");
-        loadingBox.style.display = "none";
-        emptyState.style.display = "flex";
-        analyzeBtn.disabled = false;
-      }
+    // ── Any error from backend → show warning ──
+    if (!response.ok || data.error) {
+      loadingBox.style.display = "none";
+      showImageWarning(
+        data.message || "Something went wrong. Please try again.",
+        data.tips || [
+          "📸 Take the photo in natural daylight",
+          "🍃 Make sure the rice leaf fills most of the frame",
+          "🔍 Hold the camera steady to avoid blur",
+          "🌿 Only upload images of rice plant leaves"
+        ]
+      );
+      analyzeBtn.disabled = false;
+      return;
     }
 
+    // ── Success ──
+    setTimeout(() => {
+      showResults(data);
+      analyzeBtn.disabled = false;
+    }, 1200);
+
+  } catch (error) {
+    console.error("Error:", error);
+    loadingBox.style.display = "none";
+    showImageWarning(
+      "Connection error. Please check your server is running.",
+      ["🔌 Make sure Flask server is running", "🌐 Check your connection"]
+    );
+    analyzeBtn.disabled = false;
+  }
+}
+function showImageWarning(message, tips) {
+  resultBox.style.display = "block";
+  resultBox.innerHTML = `
+    <div style="animation: fadeIn 0.4s ease; text-align: center;">
+
+      <div style="
+        width:72px; height:72px; background:#fef2f2;
+        border-radius:50%; display:flex; align-items:center;
+        justify-content:center; margin:0 auto 20px;
+        border:2px solid #fca5a5;">
+        <svg width="36" height="36" fill="none" stroke="#dc2626" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0
+               001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        </svg>
+      </div>
+
+      <h3 style="font-family:'Outfit',sans-serif; font-size:1.3rem;
+        color:#dc2626; margin-bottom:10px;">
+        Image Not Accepted
+      </h3>
+
+      <div style="
+        background:#fef2f2; border:1px solid #fca5a5;
+        border-radius:12px; padding:14px 18px;
+        margin-bottom:20px; font-size:0.95rem;
+        color:#991b1b; line-height:1.5;">
+        ${message}
+      </div>
+
+      ${tips.length > 0 ? `
+        <div style="
+          background:#fffbeb; border:1px solid #fcd34d;
+          border-radius:12px; padding:16px 18px;
+          text-align:left; margin-bottom:20px;">
+          <p style="font-weight:600; color:#92400e;
+            margin-bottom:10px; font-size:0.875rem;">
+            💡 How to fix it:
+          </p>
+          <ul style="list-style:none; padding:0; margin:0;
+            display:flex; flex-direction:column; gap:8px;">
+            ${tips.map(tip => `
+              <li style="font-size:0.85rem; color:#78350f; line-height:1.4;">
+                ${tip}
+              </li>`).join('')}
+          </ul>
+        </div>` : ''}
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button onclick="document.getElementById('leafImage').click()" style="
+          width:100%; padding:12px; border-radius:12px;
+          border:none; background:var(--primary);
+          color:white; font-size:0.95rem; font-weight:600;
+          cursor:pointer; display:flex;
+          align-items:center; justify-content:center; gap:8px;">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+          </svg>
+          Try Another Image
+        </button>
+
+        <button onclick="openCamera()" style="
+          width:100%; padding:12px; border-radius:12px;
+          border:1px solid var(--border-color); background:white;
+          color:var(--text-main); font-size:0.95rem; font-weight:500;
+          cursor:pointer; display:flex;
+          align-items:center; justify-content:center; gap:8px;">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0
+                 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0
+                 0118.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0
+                 01-2-2V9z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          Take Photo with Camera
+        </button>
+      </div>
+
+    </div>`;
+}
     function showResults(data) {
       loadingBox.style.display = "none";
       resultBox.style.display = "block";

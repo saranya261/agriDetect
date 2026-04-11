@@ -10,6 +10,15 @@ db = client["agridetect_db"]
 scan_history = db["scan_history"]
 users_col    = db["users"]
 
+scan_history = db["scan_history"]
+users_col    = db["users"]
+
+# Auto delete scan records after 30 days
+scan_history.create_index(
+    "scanned_at",
+    expireAfterSeconds=2592000
+)
+
 
 # ── User Functions ─────────────────────────────────────────────
 
