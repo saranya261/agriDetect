@@ -106,12 +106,7 @@ http://127.0.0.1:5000
 
 ---
 
-## 👩‍💻 Team Members
 
-* Deepika – Frontend Development
-* Meghana – Backend and API Integration
-* Saranya & Asritha– ML Part
-* Manya – Testing & Documentation
 
 
 
